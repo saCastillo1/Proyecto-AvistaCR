@@ -18,13 +18,14 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
-import cr.ac.utn.avistacr.data.memory.RepositoryProvider
+import cr.ac.utn.avistacr.data.repository.RepositoryProvider
 import cr.ac.utn.avistacr.domain.model.AnimalType
 import cr.ac.utn.avistacr.domain.model.Location
 import cr.ac.utn.avistacr.domain.model.Province
@@ -36,6 +37,7 @@ import cr.ac.utn.avistacr.util.NavigationUtils
 import cr.ac.utn.avistacr.util.labelRes
 import cr.ac.utn.avistacr.viewmodel.SightingFormViewModel
 import java.util.Calendar
+import kotlinx.coroutines.launch
 
 class SightingFormActivity : AppCompatActivity() {
 
@@ -76,7 +78,7 @@ class SightingFormActivity : AppCompatActivity() {
             insets
         }
 
-        viewModel = SightingFormViewModel(RepositoryProvider.sightingRepository)
+        viewModel = SightingFormViewModel(RepositoryProvider.getSightingRepository(this))
 
         toolbar = findViewById(R.id.toolbar_Form)
         txtId = findViewById(R.id.txtId_Form)
@@ -190,36 +192,40 @@ class SightingFormActivity : AppCompatActivity() {
     }
 
     private fun searchSighting(id: String) {
-        try {
-            val sighting = viewModel.getSightingById(id.toLongOrNull() ?: NavigationUtils.NO_ID)
-            if (sighting != null) {
-                editingSighting = sighting
-                isEditMode = true
-                txtId.isEnabled = false
-                fillForm(sighting)
-                showErrors(emptyMap())
-                showDate()
-                showPhoto()
-                showTitle()
-                invalidateOptionsMenu()
-            } else {
-                Toast.makeText(this, getString(R.string.error_sighting_not_found),
-                    Toast.LENGTH_LONG).show()
+        lifecycleScope.launch {
+            try {
+                val sighting = viewModel.getSightingById(id.toLongOrNull() ?: NavigationUtils.NO_ID)
+                if (sighting != null) {
+                    editingSighting = sighting
+                    isEditMode = true
+                    txtId.isEnabled = false
+                    fillForm(sighting)
+                    showErrors(emptyMap())
+                    showDate()
+                    showPhoto()
+                    showTitle()
+                    invalidateOptionsMenu()
+                } else {
+                    Toast.makeText(this@SightingFormActivity, getString(R.string.error_sighting_not_found),
+                        Toast.LENGTH_LONG).show()
+                }
+            } catch (e: Exception) {
+                cleanScreen()
+                Toast.makeText(this@SightingFormActivity, e.message.toString(), Toast.LENGTH_LONG).show()
             }
-        } catch (e: Exception) {
-            cleanScreen()
-            Toast.makeText(this, e.message.toString(), Toast.LENGTH_LONG).show()
         }
     }
 
     private fun deleteSighting() {
-        try {
-            val sighting = editingSighting ?: return
-            viewModel.deleteSighting(sighting.id)
-            Toast.makeText(this, getString(R.string.msg_sighting_deleted), Toast.LENGTH_LONG).show()
-            finish()
-        } catch (e: Exception) {
-            Toast.makeText(this, e.message.toString(), Toast.LENGTH_LONG).show()
+        lifecycleScope.launch {
+            try {
+                val sighting = editingSighting ?: return@launch
+                viewModel.deleteSighting(sighting.id)
+                Toast.makeText(this@SightingFormActivity, getString(R.string.msg_sighting_deleted), Toast.LENGTH_LONG).show()
+                finish()
+            } catch (e: Exception) {
+                Toast.makeText(this@SightingFormActivity, e.message.toString(), Toast.LENGTH_LONG).show()
+            }
         }
     }
 
@@ -269,53 +275,55 @@ class SightingFormActivity : AppCompatActivity() {
     private fun TextInputEditText.value(): String = text?.toString()?.trim() ?: ""
 
     private fun saveSighting() {
-        try {
-            val species = txtSpecies.value()
-            val scientificName = txtScientificName.value()
-            val place = txtPlace.value()
-            val notes = txtNotes.value()
-            val province = selectedProvince
+        lifecycleScope.launch {
+            try {
+                val species = txtSpecies.value()
+                val scientificName = txtScientificName.value()
+                val place = txtPlace.value()
+                val notes = txtNotes.value()
+                val province = selectedProvince
 
-            val location = if (place.isNotEmpty() && province != null) {
-                Location(
-                    latitude = editingSighting?.location?.latitude ?: 0.0,
-                    longitude = editingSighting?.location?.longitude ?: 0.0,
-                    placeName = place,
-                    province = province
+                val location = if (place.isNotEmpty() && province != null) {
+                    Location(
+                        latitude = editingSighting?.location?.latitude ?: 0.0,
+                        longitude = editingSighting?.location?.longitude ?: 0.0,
+                        placeName = place,
+                        province = province
+                    )
+                } else {
+                    null
+                }
+
+                val errors = viewModel.validate(species, selectedType, selectedDateMillis, location, notes)
+                showErrors(errors)
+
+                val type = selectedType
+                if (errors.isNotEmpty() || type == null || location == null) {
+                    return@launch
+                }
+
+                val sighting = Sighting(
+                    id = editingSighting?.id ?: 0,
+                    species = species,
+                    scientificName = scientificName,
+                    type = type,
+                    dateMillis = selectedDateMillis,
+                    location = location,
+                    notes = notes,
+                    photoUri = photoUri
                 )
-            } else {
-                null
+
+                if (editingSighting == null) {
+                    viewModel.saveSighting(sighting)
+                    Toast.makeText(this@SightingFormActivity, getString(R.string.msg_sighting_saved), Toast.LENGTH_LONG).show()
+                } else {
+                    viewModel.updateSighting(sighting)
+                    Toast.makeText(this@SightingFormActivity, getString(R.string.msg_sighting_updated), Toast.LENGTH_LONG).show()
+                }
+                finish()
+            } catch (e: Exception) {
+                Toast.makeText(this@SightingFormActivity, e.message.toString(), Toast.LENGTH_LONG).show()
             }
-
-            val errors = viewModel.validate(species, selectedType, selectedDateMillis, location, notes)
-            showErrors(errors)
-
-            val type = selectedType
-            if (errors.isNotEmpty() || type == null || location == null) {
-                return
-            }
-
-            val sighting = Sighting(
-                id = editingSighting?.id ?: 0,
-                species = species,
-                scientificName = scientificName,
-                type = type,
-                dateMillis = selectedDateMillis,
-                location = location,
-                notes = notes,
-                photoUri = photoUri
-            )
-
-            if (editingSighting == null) {
-                viewModel.saveSighting(sighting)
-                Toast.makeText(this, getString(R.string.msg_sighting_saved), Toast.LENGTH_LONG).show()
-            } else {
-                viewModel.updateSighting(sighting)
-                Toast.makeText(this, getString(R.string.msg_sighting_updated), Toast.LENGTH_LONG).show()
-            }
-            finish()
-        } catch (e: Exception) {
-            Toast.makeText(this, e.message.toString(), Toast.LENGTH_LONG).show()
         }
     }
 

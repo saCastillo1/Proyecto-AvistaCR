@@ -9,7 +9,7 @@ class MapViewModel(
     private val repository: ISightingRepository
 ) : ViewModel() {
 
-    fun getSightings(type: AnimalType?): List<Sighting> {
+    suspend fun getSightings(type: AnimalType?): List<Sighting> {
         val sightings = repository.getSightings()
         return if (type == null) sightings else sightings.filter { it.type == type }
     }

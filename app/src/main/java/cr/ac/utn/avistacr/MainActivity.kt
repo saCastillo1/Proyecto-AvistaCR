@@ -10,6 +10,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -19,7 +20,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.textfield.TextInputEditText
 import cr.ac.utn.avistacr.adapter.SightingAdapter
-import cr.ac.utn.avistacr.data.memory.RepositoryProvider
+import cr.ac.utn.avistacr.data.repository.RepositoryProvider
 import cr.ac.utn.avistacr.domain.model.AnimalType
 import cr.ac.utn.avistacr.domain.model.Province
 import cr.ac.utn.avistacr.domain.model.SortOrder
@@ -27,6 +28,7 @@ import cr.ac.utn.avistacr.util.DateUtils
 import cr.ac.utn.avistacr.util.NavigationUtils
 import cr.ac.utn.avistacr.util.labelRes
 import cr.ac.utn.avistacr.viewmodel.SightingListViewModel
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
@@ -52,7 +54,7 @@ class MainActivity : AppCompatActivity() {
             WindowInsetsCompat.CONSUMED
         }
 
-        viewModel = SightingListViewModel(RepositoryProvider.sightingRepository)
+        viewModel = SightingListViewModel(RepositoryProvider.getSightingRepository(this))
 
         txtSearch = findViewById(R.id.txtSearch_Main)
         chipGroupType = findViewById(R.id.chipGroupType_Main)
@@ -112,37 +114,39 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refreshList() {
-        try {
-            val sightings = viewModel.getSightings()
-            val filter = viewModel.filter
+        lifecycleScope.launch {
+            try {
+                val sightings = viewModel.getSightings()
+                val filter = viewModel.filter
 
-            adapter.submitList(sightings)
-            tvCount.text = resources.getQuantityString(
-                R.plurals.sighting_count, sightings.size, sightings.size
-            )
+                adapter.submitList(sightings)
+                tvCount.text = resources.getQuantityString(
+                    R.plurals.sighting_count, sightings.size, sightings.size
+                )
 
-            tvEmpty.isVisible = sightings.isEmpty()
-            tvEmpty.setText(
-                if (filter.isActive) R.string.empty_filter_message
-                else R.string.empty_list_message
-            )
-            btnClearFilters.isVisible = filter.isActive
+                tvEmpty.isVisible = sightings.isEmpty()
+                tvEmpty.setText(
+                    if (filter.isActive) R.string.empty_filter_message
+                    else R.string.empty_list_message
+                )
+                btnClearFilters.isVisible = filter.isActive
 
-            val province = filter.province
-            btnProvince.text = if (province != null) getString(province.labelRes())
-            else getString(R.string.filter_province)
+                val province = filter.province
+                btnProvince.text = if (province != null) getString(province.labelRes())
+                else getString(R.string.filter_province)
 
-            val from = filter.fromDateMillis
-            val to = filter.toDateMillis
-            btnDate.text = if (from != null && to != null) {
-                getString(R.string.date_range_format, DateUtils.formatDate(from), DateUtils.formatDate(to))
-            } else {
-                getString(R.string.filter_date)
+                val from = filter.fromDateMillis
+                val to = filter.toDateMillis
+                btnDate.text = if (from != null && to != null) {
+                    getString(R.string.date_range_format, DateUtils.formatDate(from), DateUtils.formatDate(to))
+                } else {
+                    getString(R.string.filter_date)
+                }
+
+                btnSort.setText(filter.sortOrder.labelRes())
+            } catch (e: Exception) {
+                Toast.makeText(this@MainActivity, e.message.toString(), Toast.LENGTH_LONG).show()
             }
-
-            btnSort.setText(filter.sortOrder.labelRes())
-        } catch (e: Exception) {
-            Toast.makeText(this, e.message.toString(), Toast.LENGTH_LONG).show()
         }
     }
 

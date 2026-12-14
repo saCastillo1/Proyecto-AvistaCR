@@ -12,7 +12,7 @@ class SightingFormViewModel(
     private val repository: ISightingRepository
 ) : ViewModel() {
 
-    fun getSightingById(id: Long): Sighting? {
+    suspend fun getSightingById(id: Long): Sighting? {
         return repository.getById(id)
     }
 
@@ -26,15 +26,15 @@ class SightingFormViewModel(
         return SightingValidator.validate(species, type, dateMillis, location, notes)
     }
 
-    fun saveSighting(sighting: Sighting) {
+    suspend fun saveSighting(sighting: Sighting) {
         repository.addSighting(sighting)
     }
 
-    fun updateSighting(sighting: Sighting) {
+    suspend fun updateSighting(sighting: Sighting) {
         repository.updateSighting(sighting)
     }
 
-    fun deleteSighting(id: Long) {
+    suspend fun deleteSighting(id: Long) {
         repository.deleteSighting(id)
     }
 }

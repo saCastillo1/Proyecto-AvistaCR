@@ -51,3 +51,38 @@ Mapa y diálogos:
 - Cada tipo de animal tiene su color y se usa el mismo en la lista y en los pines del mapa.
 - Antes de eliminar se pide confirmación, porque no se puede deshacer.
 
+
+## Tarea 6 - Base de datos
+
+En esta tarea agregué una base de datos con Room para que los avistamientos queden guardados aunque se cierre la app.
+Antes los datos estaban en una lista en memoria, entonces se perdían cada vez que la app se cerraba.
+
+- Agregué Room y KSP al proyecto en libs.versions.toml y en los archivos de gradle.
+- Creé SightingEntity, que es la tabla tbl_sightings con los datos del avistamiento y su ubicación.
+- Creé SightingDao con las consultas para listar, buscar por id, insertar, actualizar y eliminar.
+- Creé AppDatabase, que crea una sola instancia de la base de datos para toda la app.
+- Creé RoomDataRepository, que usa el DAO y cumple la misma interfaz ISightingRepository que ya tenía el proyecto.
+- RepositoryProvider ahora entrega el repositorio de Room en vez del de memoria.
+- Las funciones del repositorio y de los ViewModels ahora son suspend, y las pantallas las llaman con lifecycleScope.launch para no trabajar en el hilo principal.
+- Eliminé MemoryDataRepository y SampleData porque ya no se usan.
+
+## Funcionalidades completadas
+
+- Crear un avistamiento desde el formulario y guardarlo en la base de datos.
+- Ver la lista de avistamientos con el buscador y los filtros por tipo, provincia y fecha.
+- Ver el detalle de un avistamiento.
+- Buscar un avistamiento por su id en el formulario para entrar en modo edición.
+- Editar un avistamiento con un diálogo que pide confirmación antes de actualizar.
+- Eliminar un avistamiento con un diálogo que pide confirmación antes de borrar.
+- Los datos se mantienen después de cerrar y volver a abrir la app.
+
+## Funcionalidades pendientes
+
+- Tomar la foto con la cámara o elegirla de la galería, por ahora el diálogo muestra un mensaje de que viene pronto.
+- Usar la ubicación actual del teléfono al registrar un avistamiento.
+- Marcar la ubicación en el mapa desde el formulario.
+- Mostrar los avistamientos como pines en un mapa real, por ahora la pantalla del mapa solo muestra la cantidad.
+
+## Video
+
+Video de la app funcionando: (pendiente de agregar el link)

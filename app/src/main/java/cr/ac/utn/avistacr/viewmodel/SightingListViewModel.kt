@@ -16,7 +16,7 @@ class SightingListViewModel(
     var filter: SightingFilter = SightingFilter()
         private set
 
-    fun getSightings(): List<Sighting> {
+    suspend fun getSightings(): List<Sighting> {
         return SightingFilterHelper.apply(repository.getSightings(), filter)
     }
 
@@ -44,7 +44,7 @@ class SightingListViewModel(
         filter = SightingFilter(sortOrder = filter.sortOrder)
     }
 
-    fun deleteSighting(id: Long) {
+    suspend fun deleteSighting(id: Long) {
         repository.deleteSighting(id)
     }
 }

@@ -7,12 +7,14 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.floatingactionbutton.FloatingActionButton
-import cr.ac.utn.avistacr.data.memory.RepositoryProvider
+import cr.ac.utn.avistacr.data.repository.RepositoryProvider
 import cr.ac.utn.avistacr.domain.model.AnimalType
 import cr.ac.utn.avistacr.viewmodel.MapViewModel
+import kotlinx.coroutines.launch
 
 class MapActivity : AppCompatActivity() {
 
@@ -30,7 +32,7 @@ class MapActivity : AppCompatActivity() {
             WindowInsetsCompat.CONSUMED
         }
 
-        viewModel = MapViewModel(RepositoryProvider.sightingRepository)
+        viewModel = MapViewModel(RepositoryProvider.getSightingRepository(this))
 
         tvCount = findViewById(R.id.tvCount_Map)
         val chipGroupType = findViewById<ChipGroup>(R.id.chipGroupType_Map)
@@ -61,13 +63,15 @@ class MapActivity : AppCompatActivity() {
     }
 
     private fun refreshMap() {
-        try {
-            val sightings = viewModel.getSightings(selectedType)
-            tvCount.text = resources.getQuantityString(
-                R.plurals.sighting_count, sightings.size, sightings.size
-            )
-        } catch (e: Exception) {
-            Toast.makeText(this, e.message.toString(), Toast.LENGTH_LONG).show()
+        lifecycleScope.launch {
+            try {
+                val sightings = viewModel.getSightings(selectedType)
+                tvCount.text = resources.getQuantityString(
+                    R.plurals.sighting_count, sightings.size, sightings.size
+                )
+            } catch (e: Exception) {
+                Toast.makeText(this@MapActivity, e.message.toString(), Toast.LENGTH_LONG).show()
+            }
         }
     }
 

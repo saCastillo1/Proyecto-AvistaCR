@@ -11,14 +11,16 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import cr.ac.utn.avistacr.data.memory.RepositoryProvider
+import cr.ac.utn.avistacr.data.repository.RepositoryProvider
 import cr.ac.utn.avistacr.util.DateUtils
 import cr.ac.utn.avistacr.util.NavigationUtils
 import cr.ac.utn.avistacr.util.labelRes
 import cr.ac.utn.avistacr.util.showAnimalTypeTag
 import cr.ac.utn.avistacr.viewmodel.SightingDetailViewModel
+import kotlinx.coroutines.launch
 
 class SightingDetailActivity : AppCompatActivity() {
 
@@ -43,7 +45,7 @@ class SightingDetailActivity : AppCompatActivity() {
             insets
         }
 
-        viewModel = SightingDetailViewModel(RepositoryProvider.sightingRepository)
+        viewModel = SightingDetailViewModel(RepositoryProvider.getSightingRepository(this))
         sightingId = intent.getLongExtra(NavigationUtils.EXTRA_SIGHTING_ID, NavigationUtils.NO_ID)
 
         imgPhoto = findViewById(R.id.imgPhoto_Detail)
@@ -82,35 +84,37 @@ class SightingDetailActivity : AppCompatActivity() {
     }
 
     private fun loadSighting() {
-        try {
-            val sighting = viewModel.getSightingById(sightingId)
-            if (sighting == null) {
-                Toast.makeText(this, getString(R.string.error_sighting_not_found), Toast.LENGTH_LONG).show()
-                finish()
-                return
-            }
+        lifecycleScope.launch {
+            try {
+                val sighting = viewModel.getSightingById(sightingId)
+                if (sighting == null) {
+                    Toast.makeText(this@SightingDetailActivity, getString(R.string.error_sighting_not_found), Toast.LENGTH_LONG).show()
+                    finish()
+                    return@launch
+                }
 
-            currentSpecies = sighting.species
-            tvType.showAnimalTypeTag(sighting.type)
-            tvSpecies.text = sighting.species
-            tvScientificName.text = sighting.scientificName
-            tvScientificName.isVisible = sighting.scientificName.isNotBlank()
-            tvDate.text = DateUtils.formatDate(sighting.dateMillis)
-            tvLocation.text = getString(
-                R.string.place_and_province,
-                sighting.location.placeName,
-                getString(sighting.location.province.labelRes())
-            )
-            tvNotes.text = sighting.notes.ifBlank { "-" }
+                currentSpecies = sighting.species
+                tvType.showAnimalTypeTag(sighting.type)
+                tvSpecies.text = sighting.species
+                tvScientificName.text = sighting.scientificName
+                tvScientificName.isVisible = sighting.scientificName.isNotBlank()
+                tvDate.text = DateUtils.formatDate(sighting.dateMillis)
+                tvLocation.text = getString(
+                    R.string.place_and_province,
+                    sighting.location.placeName,
+                    getString(sighting.location.province.labelRes())
+                )
+                tvNotes.text = sighting.notes.ifBlank { "-" }
 
-            val photoUri = sighting.photoUri
-            if (photoUri != null) {
-                imgPhoto.setImageURI(Uri.parse(photoUri))
-            } else {
-                imgPhoto.setImageResource(android.R.drawable.ic_menu_gallery)
+                val photoUri = sighting.photoUri
+                if (photoUri != null) {
+                    imgPhoto.setImageURI(Uri.parse(photoUri))
+                } else {
+                    imgPhoto.setImageResource(android.R.drawable.ic_menu_gallery)
+                }
+            } catch (e: Exception) {
+                Toast.makeText(this@SightingDetailActivity, e.message.toString(), Toast.LENGTH_LONG).show()
             }
-        } catch (e: Exception) {
-            Toast.makeText(this, e.message.toString(), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -125,12 +129,14 @@ class SightingDetailActivity : AppCompatActivity() {
     }
 
     private fun deleteSighting() {
-        try {
-            viewModel.deleteSighting(sightingId)
-            Toast.makeText(this, getString(R.string.msg_sighting_deleted), Toast.LENGTH_LONG).show()
-            finish()
-        } catch (e: Exception) {
-            Toast.makeText(this, e.message.toString(), Toast.LENGTH_LONG).show()
+        lifecycleScope.launch {
+            try {
+                viewModel.deleteSighting(sightingId)
+                Toast.makeText(this@SightingDetailActivity, getString(R.string.msg_sighting_deleted), Toast.LENGTH_LONG).show()
+                finish()
+            } catch (e: Exception) {
+                Toast.makeText(this@SightingDetailActivity, e.message.toString(), Toast.LENGTH_LONG).show()
+            }
         }
     }
 }
