@@ -90,4 +90,4 @@ Antes los datos estaban en una lista en memoria, entonces se perdían cada vez q
 
 ## Video
 
-Video de la app funcionando: (pendiente de agregar el link)
+Video de la app funcionando: https://drive.google.com/file/d/19ICG43tkVvFBctzjUiD0uMXg3lSAsrMv/view?usp=sharing
