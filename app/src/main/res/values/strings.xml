@@ -130,4 +130,5 @@
     <string name="action_add_new">Add new</string>
     <string name="select_type">Select a type</string>
     <string name="select_province">Select a province</string>
+    <string name="action_back">Back</string>
 </resources>

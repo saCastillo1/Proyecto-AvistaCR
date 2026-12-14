@@ -16,12 +16,8 @@
     <string name="sort_newest">Más recientes</string>
     <string name="sort_oldest">Más antiguos</string>
     <string name="sort_name">Nombre</string>
-    <plurals name="sighting_count">
-        <item quantity="one">%d avistamiento</item>
-        <item quantity="other">%d avistamientos</item>
-    </plurals>
     <string name="empty_list_title">Aún no hay avistamientos</string>
-    <string name="empty_list_message">Toca el botón + para registrar tu primer avistamiento.</string>
+    <string name="empty_list_message">Toca Agregar para registrar tu primer avistamiento.</string>
     <string name="empty_filter_message">Ningún avistamiento coincide con los filtros seleccionados.</string>
 
     <!-- Animal types -->
@@ -121,4 +117,14 @@
     <string name="dialog_update_question">¿Desea actualizar este avistamiento?</string>
     <string name="dialog_delete_question">¿Desea eliminar este avistamiento?</string>
 
+    <!-- Tarea 6: base de datos y componentes de clase -->
+    <string name="sighting_count">Avistamientos: %d</string>
+    <string name="filter_type_all">Todos los tipos</string>
+    <string name="filter_province_all">Todas las provincias</string>
+    <string name="filter_from_date">Desde</string>
+    <string name="filter_to_date">Hasta</string>
+    <string name="action_add_new">Agregar</string>
+    <string name="select_type">Seleccione un tipo</string>
+    <string name="select_province">Seleccione una provincia</string>
+    <string name="action_back">Volver</string>
 </resources>

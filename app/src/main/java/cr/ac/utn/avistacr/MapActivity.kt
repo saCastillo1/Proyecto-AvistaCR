@@ -57,7 +57,7 @@ class MapActivity : AppCompatActivity() {
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
 
-        findViewById<Button>(R.id.btnList_Map).setOnClickListener { finish() }
+        findViewById<Button>(R.id.btnBack_Map).setOnClickListener { finish() }
     }
 
     override fun onResume() {
