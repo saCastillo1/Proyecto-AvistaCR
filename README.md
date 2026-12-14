@@ -65,6 +65,11 @@ Antes los datos estaban en una lista en memoria, entonces se perdían cada vez q
 - RepositoryProvider ahora entrega el repositorio de Room en vez del de memoria.
 - Las funciones del repositorio y de los ViewModels ahora son suspend, y las pantallas las llaman con lifecycleScope.launch para no trabajar en el hilo principal.
 - Eliminé MemoryDataRepository y SampleData porque ya no se usan.
+- Cambié las pantallas para usar los componentes que vimos en clase, como Spinner, EditText, Button y AlertDialog.
+- Los filtros de tipo, provincia y orden ahora son Spinner, y el filtro de fecha usa dos DatePickerDialog, uno para desde y otro para hasta.
+- La barra de abajo y el botón flotante los cambié por botones normales para agregar un avistamiento y para ir al mapa.
+- El formulario ahora usa EditText y Spinner, y los botones de guardar, eliminar y cancelar quedaron en el menú de arriba.
+- La opción para escoger la foto ahora es un AlertDialog.
 
 ## Funcionalidades completadas
 
