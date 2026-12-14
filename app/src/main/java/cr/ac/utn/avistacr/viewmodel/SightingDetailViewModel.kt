@@ -8,11 +8,11 @@ class SightingDetailViewModel(
     private val repository: ISightingRepository
 ) : ViewModel() {
 
-    fun getSightingById(id: Long): Sighting? {
+    suspend fun getSightingById(id: Long): Sighting? {
         return repository.getById(id)
     }
 
-    fun deleteSighting(id: Long) {
+    suspend fun deleteSighting(id: Long) {
         repository.deleteSighting(id)
     }
 }
